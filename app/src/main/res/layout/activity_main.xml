@@ -1,100 +1,150 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/main"
+    android:id="@+id/scrollMain"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
     android:background="#FAF5F0"
-    android:gravity="center_horizontal"
-    android:padding="24dp"
+    android:fillViewport="true"
     tools:context=".MainActivity">
 
-    <ImageView
-        android:id="@+id/ivUserIcon"
-        android:layout_width="160dp"
-        android:layout_height="160dp"
-        android:layout_marginTop="50dp"
-        android:src="@drawable/ic_user_large" />
-
-    <TextView
-        android:id="@+id/tvTitulo"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:id="@+id/main"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="40dp"
-        android:layout_marginBottom="40dp"
-        android:fontFamily="serif"
-        android:text="INICIO DE SESIÓN"
-        android:textColor="#000000"
-        android:textSize="26sp" />
+        android:background="#FAF5F0"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="24dp">
 
-    <EditText
-        android:id="@+id/etCorreo"
-        android:layout_width="280dp"
-        android:layout_height="35dp"
-        android:layout_marginBottom="16dp"
-        android:background="@drawable/bg_input_box"
-        android:hint="Correo"
-        android:inputType="textEmailAddress"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp"
-        android:textColor="#333333"
-        android:textColorHint="#666666"
-        android:textSize="12sp" />
+        <ImageView
+            android:id="@+id/ivUserIcon"
+            android:layout_width="140dp"
+            android:layout_height="140dp"
+            android:layout_marginTop="36dp"
+            android:contentDescription="Icono de usuario"
+            android:src="@drawable/ic_user_large" />
 
-    <EditText
-        android:id="@+id/etPass"
-        android:layout_width="280dp"
-        android:layout_height="35dp"
-        android:layout_marginBottom="30dp"
-        android:background="@drawable/bg_input_box"
-        android:hint="Contraseña"
-        android:inputType="textPassword"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp"
-        android:textColor="#333333"
-        android:textColorHint="#666666"
-        android:textSize="12sp" />
+        <TextView
+            android:id="@+id/tvTitulo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:layout_marginBottom="28dp"
+            android:fontFamily="serif"
+            android:text="INICIO DE SESIÓN"
+            android:textColor="#000000"
+            android:textSize="26sp" />
 
-    <androidx.appcompat.widget.AppCompatButton
-        android:id="@+id/btninicio"
-        android:layout_width="120dp"
-        android:layout_height="35dp"
-        android:layout_marginBottom="60dp"
-        android:background="@drawable/bg_input_box"
-        android:text="Ingresar"
-        android:textAllCaps="false"
-        android:textColor="#000000"
-        android:textSize="12sp" />
+        <EditText
+            android:id="@+id/etCorreo"
+            android:layout_width="280dp"
+            android:layout_height="44dp"
+            android:layout_marginBottom="14dp"
+            android:background="@drawable/bg_input_box"
+            android:hint="Correo"
+            android:inputType="textEmailAddress"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:textColor="#333333"
+            android:textColorHint="#666666"
+            android:textSize="14sp" />
 
-    <TextView
-        android:id="@+id/tvNoCuenta"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
-        android:text="¿No tienes una cuenta?"
-        android:textColor="#000000"
-        android:textSize="12sp"
-        android:textStyle="bold" />
+        <EditText
+            android:id="@+id/etPass"
+            android:layout_width="280dp"
+            android:layout_height="44dp"
+            android:layout_marginBottom="24dp"
+            android:background="@drawable/bg_input_box"
+            android:hint="Contraseña"
+            android:inputType="textPassword"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:textColor="#333333"
+            android:textColorHint="#666666"
+            android:textSize="14sp" />
 
-    <ImageButton
-        android:id="@+id/btnGoogle"
-        android:layout_width="35dp"
-        android:layout_height="35dp"
-        android:padding="0dp"
-        android:scaleType="centerInside"
-        android:background="@drawable/googleg_disabled_color_18"
-        />
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btninicio"
+            android:layout_width="160dp"
+            android:layout_height="42dp"
+            android:layout_marginBottom="28dp"
+            android:background="@drawable/bg_input_box"
+            android:text="Ingresar"
+            android:textAllCaps="false"
+            android:textColor="#000000"
+            android:textSize="14sp" />
 
-    <androidx.appcompat.widget.AppCompatButton
-        android:id="@+id/tvCrearCuenta"
-        android:layout_width="120dp"
-        android:layout_height="35dp"
-        android:background="@drawable/bg_input_box"
-        android:text="Crear cuenta"
-        android:textAllCaps="false"
-        android:textColor="#000000"
-        android:textSize="12sp" />
+        <TextView
+            android:id="@+id/tvOIniciarCon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:text="O continúa con"
+            android:textColor="#555555"
+            android:textSize="13sp" />
 
-</LinearLayout>
+        <!-- BOTONES DE PROVEEDORES DE FIREBASE (GOOGLE Y MICROSOFT) -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="28dp"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/btnGoogle"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:layout_marginEnd="18dp"
+                android:background="@drawable/bg_social_button"
+                android:contentDescription="Iniciar sesión con Google"
+                android:padding="12dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_google" />
+
+            <ImageButton
+                android:id="@+id/btnMicrosoft"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:background="@drawable/bg_social_button"
+                android:contentDescription="Iniciar sesión con Microsoft"
+                android:padding="12dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_microsoft" />
+
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvNoCuenta"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:text="¿No tienes una cuenta?"
+            android:textColor="#000000"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/tvCrearCuenta"
+            android:layout_width="160dp"
+            android:layout_height="42dp"
+            android:layout_marginBottom="24dp"
+            android:background="@drawable/bg_input_box"
+            android:text="Crear cuenta"
+            android:textAllCaps="false"
+            android:textColor="#000000"
+            android:textSize="14sp" />
+
+        <!-- INDICADOR DEL SENSOR DE LUZ (MODO CLARO / MODO OSCURO) -->
+        <TextView
+            android:id="@+id/tvEstadoLuz"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Modo Claro (Luz ambiental)"
+            android:textColor="#666666"
+            android:textSize="12sp" />
+
+    </LinearLayout>
+
+</ScrollView>

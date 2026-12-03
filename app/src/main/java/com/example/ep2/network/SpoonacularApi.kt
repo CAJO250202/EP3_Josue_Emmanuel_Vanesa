@@ -13,7 +13,8 @@ interface SpoonacularApi {
     fun obtenerRecetasBusqueda(
         @Query("query") query: String,
         @Query("apiKey") apiKey: String,
-        @Query("number") limite: Int = 10
+        @Query("number") limite: Int = 10,
+        @Query("addRecipeInformation") infoDetallada: Boolean = true
     ): Call<RecipeResponse>
 
     @GET("recipes/random")

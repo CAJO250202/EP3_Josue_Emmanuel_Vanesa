@@ -83,6 +83,12 @@ class FavoritesActivity : AppCompatActivity() {
                     startActivity(intent)
                 }
 
+                val params = GridLayout.LayoutParams().apply {
+                    width = GridLayout.LayoutParams.WRAP_CONTENT
+                    height = GridLayout.LayoutParams.WRAP_CONTENT
+                    setMargins(12, 12, 12, 20)
+                }
+                vistaReceta.layoutParams = params
                 gridLayoutFavoritos.addView(vistaReceta)
             }
         }

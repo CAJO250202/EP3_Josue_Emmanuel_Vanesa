@@ -17,6 +17,8 @@ import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.bumptech.glide.Glide
 
 class DetailsActivity : AppCompatActivity() {
@@ -30,12 +32,22 @@ class DetailsActivity : AppCompatActivity() {
 
     private lateinit var db: DataBaseHelper
     private var recetaFavorita = false
-    private val CHANNEL_ID_FAV = "ep2_favoritos"
+
+    // ÚNICO CANAL DE NOTIFICACIONES DE LA APLICACIÓN (PARA GUARDADO EN FAVORITOS)
+    private val CHANNEL_ID = "canal_favoritos"
+    private var idRecetaActual = 0
+    private var nombreRecetaActual = "Tu receta"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_details)
+
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.scrollDetails)) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            insets
+        }
 
         imgDetalleReceta = findViewById(R.id.imgDetalleReceta)
         btnFavorito = findViewById(R.id.btnFavorito)
@@ -45,17 +57,20 @@ class DetailsActivity : AppCompatActivity() {
         tvResumenDetalle = findViewById(R.id.tvResumenDetalle)
         db = DataBaseHelper(this)
 
-        crearCanalNotificacionesFavoritos()
+        crearCanalNotificaciones()
         mostrarInformacionReceta()
     }
 
-    // Método para mostrar la información de una receta
+    // MÉTODO PARA MOSTRAR LA INFORMACIÓN DE UNA RECETA
     private fun mostrarInformacionReceta() {
         val idReceta = intent.getIntExtra("ID_RECETA", 0)
         val nombreReceta = intent.getStringExtra("NOMBRE_RECETA") ?: "Receta sin nombre"
         val tiempo = intent.getIntExtra("TIEMPO_RECETA", 0)
         val porciones = intent.getIntExtra("PORCIONES_RECETA", 0)
         val imagen = intent.getStringExtra("IMAGEN_RECETA") ?: ""
+
+        idRecetaActual = idReceta
+        nombreRecetaActual = nombreReceta
 
         tvTituloDetalle.text = nombreReceta
         tvTiempoDetalle.text = "Tiempo: $tiempo min"
@@ -68,24 +83,20 @@ class DetailsActivity : AppCompatActivity() {
                 .into(imgDetalleReceta)
         }
 
-        // Verificar si la receta existe como favorita
+        // VERIFICAR SI LA RECETA YA EXISTE COMO FAVORITA EN SQLITE
         if (idReceta != 0) {
             recetaFavorita = db.esFavorito(idReceta)
         }
 
-        if (recetaFavorita) {
-            btnFavorito.setImageResource(R.drawable.favorito)
-        } else {
-            btnFavorito.setImageResource(R.drawable.no_favorito)
-        }
+        actualizarIconoFavorito()
 
         btnFavorito.setOnClickListener {
             if (recetaFavorita) {
                 val eliminar = db.eliminarFavorito(idReceta)
 
                 if (eliminar) {
-                    recetaFavorita = !recetaFavorita
-                    btnFavorito.setImageResource(R.drawable.no_favorito)
+                    recetaFavorita = false
+                    actualizarIconoFavorito()
                     Toast.makeText(this, "Receta $nombreReceta eliminada de favoritos", Toast.LENGTH_SHORT).show()
                 }
             } else {
@@ -98,10 +109,10 @@ class DetailsActivity : AppCompatActivity() {
                 )
 
                 if (guardado) {
-                    recetaFavorita = !recetaFavorita
-                    btnFavorito.setImageResource(R.drawable.favorito)
+                    recetaFavorita = true
+                    actualizarIconoFavorito()
                     Toast.makeText(this, "Receta $nombreReceta agregada a favoritos", Toast.LENGTH_SHORT).show()
-                    verificarPermisosYNotificar(nombreReceta)
+                    verificarPermisosYNotificar(idReceta, nombreReceta)
                 } else {
                     Toast.makeText(this, "Receta $nombreReceta ya se encuentra agregada a favoritos", Toast.LENGTH_SHORT).show()
                 }
@@ -109,56 +120,64 @@ class DetailsActivity : AppCompatActivity() {
         }
     }
 
-    // MÉTODOS PARA NOTIFICACIÓN DE FAVORITOS
-    private fun crearCanalNotificacionesFavoritos() {
+    private fun actualizarIconoFavorito() {
+        if (recetaFavorita) {
+            btnFavorito.setImageResource(R.drawable.favorito)
+        } else {
+            btnFavorito.setImageResource(R.drawable.no_favorito)
+        }
+    }
+
+    // CREACIÓN DEL ÚNICO CANAL DE NOTIFICACIONES (ANDROID 8.0+)
+    private fun crearCanalNotificaciones() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val name = "Favoritos"
-            val descriptionText = "Notificaciones al agregar recetas a favoritos"
-            val importance = NotificationManager.IMPORTANCE_HIGH
-            val channel = NotificationChannel(CHANNEL_ID_FAV, name, importance).apply {
-                description = descriptionText
+            val nombreCanal = "Notificaciones de Favoritos"
+            val descripcion = "Canal para notificar cuando se guarda una receta en favoritos"
+            val importancia = NotificationManager.IMPORTANCE_HIGH
+            val channel = NotificationChannel(CHANNEL_ID, nombreCanal, importancia).apply {
+                description = descripcion
             }
-            val notificationManager: NotificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             notificationManager.createNotificationChannel(channel)
         }
     }
 
-    private fun verificarPermisosYNotificar(nombreReceta: String) {
+    // VERIFICAR PERMISO POST_NOTIFICATIONS EN ANDROID 13+
+    private fun verificarPermisosYNotificar(idReceta: Int, nombreReceta: String) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                 ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 102)
             } else {
-                mostrarNotificacionFavorito(nombreReceta)
+                mostrarNotificacionFavorito(idReceta, nombreReceta)
             }
         } else {
-            mostrarNotificacionFavorito(nombreReceta)
+            mostrarNotificacionFavorito(idReceta, nombreReceta)
         }
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        // Como la receta ya fue agregada, si el usuario da permiso justo ahora, le mostramos la notificación
         if (requestCode == 102 && grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-            val nombreReceta = intent.getStringExtra("NOMBRE_RECETA") ?: "Tu receta"
-            mostrarNotificacionFavorito(nombreReceta)
+            mostrarNotificacionFavorito(idRecetaActual, nombreRecetaActual)
         }
     }
 
-    private fun mostrarNotificacionFavorito(nombreReceta: String) {
-        val builder = NotificationCompat.Builder(this, CHANNEL_ID_FAV)
-            .setSmallIcon(R.drawable.favorito) // Icono específico de favoritos
-            .setContentTitle("¡Receta guardada!")
-            .setContentText("$nombreReceta se ha añadido a tu lista.")
-            .setStyle(NotificationCompat.InboxStyle()
-                .addLine("Receta: $nombreReceta")
-                .addLine("Puedes verla en la sección de Favoritos")
-                .setBigContentTitle("¡Guardada con éxito!"))
+    // MOSTRAR NOTIFICACIÓN CON ÍCONO Y TEXTO AL GUARDAR FAVORITO
+    private fun mostrarNotificacionFavorito(idReceta: Int, nombreReceta: String) {
+        val builder = NotificationCompat.Builder(this, CHANNEL_ID)
+            .setSmallIcon(R.drawable.favorito)
+            .setContentTitle("¡Receta guardada en Favoritos!")
+            .setContentText("$nombreReceta se ha añadido a tu lista de favoritos.")
+            .setStyle(
+                NotificationCompat.BigTextStyle()
+                    .bigText("Se guardó '$nombreReceta' en tus favoritos. Puedes consultarla en cualquier momento desde el menú Favoritos.")
+            )
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
 
         with(NotificationManagerCompat.from(this)) {
             try {
-                notify(2, builder.build())
+                notify(if (idReceta != 0) idReceta else 1, builder.build())
             } catch (e: SecurityException) {
                 e.printStackTrace()
             }

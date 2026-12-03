@@ -37,7 +37,7 @@ class DataBaseHelper(context: Context) : SQLiteOpenHelper(
 
         // CREAR AMBAS TABLAS DE LA BASE DE DATOS
         private const val CREATE_TABLE_USUARIOS = """
-            CREATE TABLE $TABLE_USUARIOS(
+            CREATE TABLE IF NOT EXISTS $TABLE_USUARIOS(
             $COL_ID INTEGER PRIMARY KEY AUTOINCREMENT,
             $COL_NOMBRE TEXT NOT NULL,
             $COL_CORREO TEXT NOT NULL,
@@ -46,7 +46,7 @@ class DataBaseHelper(context: Context) : SQLiteOpenHelper(
         """
 
         private const val CREATE_TABLE_FAVORITOS = """
-            CREATE TABLE $TABLE_FAVORITOS(
+            CREATE TABLE IF NOT EXISTS $TABLE_FAVORITOS(
             $COL_FAV_ID INTEGER PRIMARY KEY AUTOINCREMENT,
             $COL_RECETA_ID INTEGER UNIQUE,
             $COL_TITULO TEXT NOT NULL,
